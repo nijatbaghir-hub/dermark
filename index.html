@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dermark · Tattoo Marketing Agency</title>
-<meta name="claude:search" content="Dermark tattoo marketing agency website: a black and white one-page site for an agency that grows tattoo artists and studios. Sections cover the logo story, services such as Instagram management, content production and ads, the working process and a contact form. Minimal ink-on-paper look with a needle, skin layers and ink drop mark; the ink drop falls as the visitor scrolls and rests on lines in each section.">
+<meta name="claude:search" content="Dermark tattoo marketing agency website: a black and white one-page site for an agency that grows tattoo artists and studios. Sections cover the logo story, services such as Instagram management, content production and ads, the working process and a contact form. Minimal ink-on-paper look with a needle, skin layers and ink drop mark; the ink drop forms at the needle tip in the hero.">
 <meta name="description" content="Dermark, dövme sanatçıları ve stüdyoları için marka, içerik ve reklam yöneten dövme pazarlama ajansı.">
 <meta property="og:title" content="Dermark · Tattoo Marketing Agency">
 <meta property="og:description" content="Deriye iz bırakan sanatçıları büyütüyoruz.">
@@ -324,7 +324,7 @@ footer .logo{color:var(--paper);font-size:16px}
     const shape = drop.firstChild;
 
     // Damlanın duracağı çizgiler: [seçici, üst/alt kenar]
-    const PERCH = [[".meaning .top","bottom"],["#svc","top"],[".steps li","top"],[".who li:last-child","bottom"],["#msg","bottom"],["footer","top"]];
+    const PERCH = []; // Damla sadece iğnede oluşur, aşağı bölümlere düşmez
     const G = 2600, VMAX = 2400;
     let x = 0, w = 30, h = 48, tipY = 0, restY = 0, perches = [];
     let y = 0, v = 0, idx = -1, mode = "idle", raf = 0, last = 0, token = 0;
