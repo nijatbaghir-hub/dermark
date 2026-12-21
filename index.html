@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dermark · Tattoo Marketing Agency</title>
-<meta name="claude:search" content="Dermark tattoo marketing agency website: a black and white one-page site for an agency that grows tattoo artists and studios. Sections cover the logo story, services such as Instagram management, content production and ads, the working process and a contact form. Minimal ink-on-paper look with a needle, skin layers and ink drop mark; in the hero the ink drop forms at the needle tip and drips like real liquid in a loop.">
+<meta name="claude:search" content="Dermark tattoo marketing agency website: a black and white one-page site for an agency that grows tattoo artists and studios. Sections cover the logo story, services such as Instagram management, content production and ads, the working process and a contact form. Minimal ink-on-paper look with a needle, skin layers and ink drop mark.">
 <meta name="description" content="Dermark, dövme sanatçıları ve stüdyoları için marka, içerik ve reklam yöneten dövme pazarlama ajansı.">
 <meta property="og:title" content="Dermark · Tattoo Marketing Agency">
 <meta property="og:description" content="Deriye iz bırakan sanatçıları büyütüyoruz.">
@@ -54,10 +54,9 @@ header .btn{min-height:40px;padding:0 18px;font-size:14px}
 .hero .cta{display:flex;flex-wrap:wrap;gap:12px}
 .hero .art{display:flex;justify-content:center}
 .hero .art svg{width:min(100%,400px);height:auto}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.hero{position:relative}
-.live .hero .art .drop{visibility:hidden}
-#ink{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:difference}
+.hero .art .drop{animation:drip 3.2s ease-in infinite}
+@keyframes drip{0%,55%{transform:translateY(-14px);opacity:0}70%{opacity:1;transform:translateY(0)}92%{opacity:1}100%{opacity:0;transform:translateY(30px)}}
+@media(prefers-reduced-motion:reduce){.hero .art .drop{animation:none}html{scroll-behavior:auto}}
 @media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.hero .art{order:-1}.hero .art svg{width:min(60%,240px)}}
 
 /* meaning */
@@ -307,137 +306,6 @@ footer .logo{color:var(--paper);font-size:16px}
   $("links").innerHTML = links.map(([h,l,v]) => `<a href="${h}" target="_blank" rel="noopener"><span>${l}</span><span>${v}</span></a>`).join("");
 
   $("y").textContent = new Date().getFullYear();
-
-  // ---- İlk ekranda sıvı gibi damlayan mürekkep ----
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    document.documentElement.classList.add("live");
-    const hero = document.querySelector(".hero");
-    const art = hero.querySelector(".art svg");
-    const cv = document.createElement("canvas");
-    cv.id = "ink";
-    hero.append(cv);
-    const ctx = cv.getContext("2d");
-    const G = 1400, VMAX = 900, PI = Math.PI;
-    let X = 0, r = 12, tipY = 0, restY = 0, floorY = 0, W = 0, H = 0;
-    let ph = "form", t0 = performance.now(), y = 0, v = 0, last, wob = 0, flow = [0, 0], parts = [], run = false;
-
-    const clamp = (a, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, a));
-    const eo = p => 1 - (1 - p) ** 3;
-    const eio = p => p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
-    const back = p => 1 + 2.2 * (p - 1) ** 3 + 1.2 * (p - 1) ** 2;
-
-    const measure = () => {
-      const h = hero.getBoundingClientRect(), b = art.getBoundingClientRect(), s = b.width / 500;
-      W = h.width; H = h.height;
-      r = Math.min(21 * s, 16);
-      X = b.left - h.left + 247 * s;
-      tipY = b.top - h.top + 482 * s;
-      restY = b.top - h.top + 573 * s;
-      floorY = H - 1;
-      const d = devicePixelRatio || 1;
-      cv.width = W * d; cv.height = H * d;
-      ctx.setTransform(d, 0, 0, d, 0, 0);
-    };
-
-    const tear = (cx, bot, sx, sy, k) => {
-      const rx = r * sx, ry = r * sy, cy = bot - ry, tl = 2.19 * r * k * sy;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - tl);
-      ctx.bezierCurveTo(cx + rx * .43, cy - tl * .565, cx + rx, cy - tl * .3, cx + rx, cy);
-      ctx.ellipse(cx, cy, rx, ry, 0, 0, PI);
-      ctx.bezierCurveTo(cx - rx, cy - tl * .3, cx - rx * .43, cy - tl * .565, cx, cy - tl);
-      ctx.fill();
-    };
-    const dome = (cx, y0, w, h) => {
-      if (w <= 0 || h <= 0) return;
-      ctx.beginPath();
-      ctx.moveTo(cx - w, y0);
-      ctx.bezierCurveTo(cx - w * .7, y0 - h * .15, cx - w * .55, y0 - h, cx, y0 - h);
-      ctx.bezierCurveTo(cx + w * .55, y0 - h, cx + w * .7, y0 - h * .15, cx + w, y0);
-      ctx.closePath(); ctx.fill();
-    };
-    const film = (cx, y0, dir, L, th, tb) => {
-      if (L <= 1) return;
-      const fx = cx + dir * L;
-      ctx.beginPath();
-      ctx.moveTo(cx, y0); ctx.lineTo(cx, y0 - th);
-      ctx.quadraticCurveTo(cx + dir * L * .5, y0 - th * .6, fx, y0 - th * .7);
-      ctx.lineTo(fx, y0); ctx.closePath(); ctx.fill();
-      dome(fx, y0, tb * 1.4, tb);
-    };
-    const hang = (cx, y0, a, neck, n, rb) => {
-      const by = y0 + neck + rb * .85;
-      ctx.beginPath();
-      ctx.moveTo(cx + a, y0);
-      ctx.bezierCurveTo(cx + a * .4, y0, cx + n, y0 + neck * .45, cx + n, y0 + neck);
-      ctx.bezierCurveTo(cx + n, y0 + neck + rb * .25, cx + rb, by - rb * .7, cx + rb, by);
-      ctx.ellipse(cx, by, rb, rb * 1.04, 0, 0, PI);
-      ctx.bezierCurveTo(cx - rb, by - rb * .7, cx - n, y0 + neck + rb * .25, cx - n, y0 + neck);
-      ctx.bezierCurveTo(cx - n, y0 + neck * .45, cx - a * .4, y0, cx - a, y0);
-      ctx.closePath(); ctx.fill();
-      return by + rb * 1.04;
-    };
-
-    const go = p => { ph = p; t0 = performance.now(); };
-    const fall = (bot, v0, next) => { y = bot; v = v0; last = undefined; wob = performance.now(); fall.next = next; go("fall"); };
-
-    // Döngü: iğnede oluşur → damlar → logodaki yerinde titreşip durur → aşağı düşer → zemine çarpıp yayılır → kaybolur → tekrar
-    const draw = () => {
-      const now = performance.now(), t = now - t0;
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = "#F5F5F2";
-      ctx.globalAlpha = 1;
-      parts = parts.filter(q => {
-        q.vy += G / 60; q.x += q.vx / 60; q.y += q.vy / 60;
-        if (q.vy > 0 && q.y >= floorY) return false;
-        ctx.beginPath(); ctx.arc(q.x, q.y, q.s, 0, 2 * PI); ctx.fill();
-        return true;
-      });
-      if (ph === "form") {
-        const p = clamp(t / 1500), g = eio(clamp(p / .75)), pin = clamp((p - .75) / .25);
-        const bot = hang(X, tipY, r * .18, r * (.1 + .45 * g + .6 * pin), r * .32 * (1 - pin) + .3, r * (.2 + .8 * g));
-        if (p >= 1) fall(bot, 30, "settle");
-      } else if (ph === "fall") {
-        const dt = clamp((t - (last ?? t)) / 1000, 0, .05); last = t;
-        v = Math.min(v + G * dt, VMAX); y += v * dt;
-        const end = fall.next === "settle" ? restY : floorY;
-        const k = 1 + .22 * v / VMAX, w = .05 * Math.sin((now - wob) / 1000 * 26) * Math.exp(-(now - wob) / 900);
-        if (y >= end) {
-          y = end;
-          if (fall.next === "settle") go("settle");
-          else {
-            flow = [r * (3 + Math.random() * 3), r * (3 + Math.random() * 3)];
-            for (let i = 0; i < 5; i++) { const d = i % 2 ? 1 : -1; parts.push({ x: X + d * r * .6, y: floorY - r * .3, vx: d * (70 + Math.random() * 150), vy: -(140 + Math.random() * 220), s: r * (.1 + Math.random() * .12) }); }
-            go("impact");
-          }
-        } else tear(X, y, (1 + w) / Math.sqrt(k), k * (1 - w), .9);
-      } else if (ph === "settle") {
-        const w = .1 * Math.sin(t / 1000 * 22) * Math.exp(-t / 260);
-        tear(X, restY, 1 + w, 1 - w, 1);
-        if (t > 2600) fall(restY, 0, "floor");
-      } else if (ph === "impact") {
-        const q = clamp(t / 150), fade = 1 - clamp((t - 1900) / 700);
-        ctx.globalAlpha = fade;
-        if (q < 1) tear(X, floorY, 1 + .7 * q, 1 - .6 * q, 1 - .8 * q);
-        if (t > 90) {
-          const pp = clamp((t - 90) / 650), sp = eo(clamp((t - 140) / 1600)), y0 = floorY;
-          film(X, y0, -1, flow[0] * sp, r * .18, r * (.3 - .08 * sp));
-          film(X, y0, 1, flow[1] * sp, r * .18, r * (.3 - .08 * sp));
-          dome(X, y0, r * (1.3 + .9 * back(pp)), r * (.8 - .3 * eo(pp)));
-        }
-        if (t > 2700) go("form");
-      }
-      if (run) requestAnimationFrame(draw);
-    };
-
-    const start = () => { if (!run) { run = true; requestAnimationFrame(draw); } };
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) start(); else run = false; });
-    io.observe(hero);
-    const ro = new ResizeObserver(measure);
-    ro.observe(hero);
-    if (document.fonts) document.fonts.ready.then(measure);
-    measure();
-  }
 
   $("f").addEventListener("submit", e => {
     e.preventDefault();
