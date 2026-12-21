@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dermark · Tattoo Marketing Agency</title>
-<meta name="claude:search" content="Dermark tattoo marketing agency website: a black and white one-page site for an agency that grows tattoo artists and studios. Sections cover the logo story, services such as Instagram management, content production and ads, the working process and a contact form. Minimal ink-on-paper look with a needle, skin layers and ink drop mark.">
+<meta name="claude:search" content="Dermark tattoo marketing agency website: a black and white one-page site for an agency that grows tattoo artists and studios. Sections cover the logo story, services such as Instagram management, content production and ads, the working process and a contact form. Minimal ink-on-paper look with a needle, skin layers and ink drop mark; the ink drop falls as the visitor scrolls and rests on lines in each section.">
 <meta name="description" content="Dermark, dövme sanatçıları ve stüdyoları için marka, içerik ve reklam yöneten dövme pazarlama ajansı.">
 <meta property="og:title" content="Dermark · Tattoo Marketing Agency">
 <meta property="og:description" content="Deriye iz bırakan sanatçıları büyütüyoruz.">
@@ -54,9 +54,14 @@ header .btn{min-height:40px;padding:0 18px;font-size:14px}
 .hero .cta{display:flex;flex-wrap:wrap;gap:12px}
 .hero .art{display:flex;justify-content:center}
 .hero .art svg{width:min(100%,400px);height:auto}
-.hero .art .drop{animation:drip 3.2s ease-in infinite}
-@keyframes drip{0%,55%{transform:translateY(-14px);opacity:0}70%{opacity:1;transform:translateY(0)}92%{opacity:1}100%{opacity:0;transform:translateY(30px)}}
-@media(prefers-reduced-motion:reduce){.hero .art .drop{animation:none}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* scroll drop */
+body{position:relative}
+.live .hero .art .drop{visibility:hidden}
+#drop{position:absolute;left:0;top:0;z-index:5;pointer-events:none;mix-blend-mode:difference;will-change:transform}
+#drop svg{display:block;width:100%;height:100%;transform-origin:50% 100%;fill:#F5F5F2}
+.spl{position:absolute;left:0;top:0;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#F5F5F2;mix-blend-mode:difference;pointer-events:none;z-index:5}
 @media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.hero .art{order:-1}.hero .art svg{width:min(60%,240px)}}
 
 /* meaning */
@@ -306,6 +311,125 @@ footer .logo{color:var(--paper);font-size:16px}
   $("links").innerHTML = links.map(([h,l,v]) => `<a href="${h}" target="_blank" rel="noopener"><span>${l}</span><span>${v}</span></a>`).join("");
 
   $("y").textContent = new Date().getFullYear();
+
+
+  // ---- Kaydırınca düşen mürekkep damlası ----
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.documentElement.classList.add("live");
+    const art = document.querySelector(".hero .art svg");
+    const drop = document.createElement("div");
+    drop.id = "drop";
+    drop.innerHTML = '<svg viewBox="266 546 42 67" aria-hidden="true"><path d="M287 546c9 20 21 32 21 46a21 21 0 0 1-42 0c0-14 12-26 21-46z"/></svg>';
+    document.body.append(drop);
+    const shape = drop.firstChild;
+
+    // Damlanın duracağı çizgiler: [seçici, üst/alt kenar]
+    const PERCH = [[".meaning .top","bottom"],["#svc","top"],[".steps li","top"],[".who li:last-child","bottom"],["#msg","bottom"],["footer","top"]];
+    const G = 2600, VMAX = 2400;
+    let x = 0, w = 30, h = 48, tipY = 0, restY = 0, perches = [];
+    let y = 0, v = 0, idx = -1, mode = "idle", raf = 0, last = 0, token = 0;
+
+    const measure = () => {
+      const r = art.getBoundingClientRect(), s = r.width / 500;
+      const ox = r.left + scrollX, oy = r.top + scrollY;
+      w = Math.min(42 * s, 32); h = w * 67 / 42;
+      x = ox + (287 - 40) * s;
+      tipY = oy + (522 - 40) * s;
+      restY = oy + (613 - 40) * s;
+      drop.style.width = w + "px"; drop.style.height = h + "px";
+      perches = [];
+      for (const [sel, edge] of PERCH) {
+        for (const el of document.querySelectorAll(sel)) {
+          const b = el.getBoundingClientRect();
+          if (b.width && x - scrollX > b.left + w && x - scrollX < b.right - w) { perches.push((edge === "top" ? b.top : b.bottom) + scrollY); break; }
+        }
+      }
+      perches.sort((a, b) => a - b);
+    };
+    const place = () => { drop.style.transform = `translate(${x - w / 2}px,${y - h}px)`; };
+    const stopY = () => idx < 0 ? restY : perches[idx];
+
+    const want = () => {
+      const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      let i = -1;
+      perches.forEach((p, k) => { if (p < scrollY + innerHeight * 0.7 || atEnd) i = k; });
+      return i;
+    };
+
+    const splash = () => {
+      for (const dir of [-1, 1, -0.5, 0.6]) {
+        const d = document.createElement("div");
+        d.className = "spl";
+        document.body.append(d);
+        const dx = dir * (w * 0.9 + Math.random() * w * 0.6), up = h * (0.35 + Math.random() * 0.3);
+        d.animate([
+          { transform: `translate(${x}px,${y - 2}px) scale(1)`, opacity: 1 },
+          { transform: `translate(${x + dx * 0.6}px,${y - up}px) scale(.9)`, opacity: 1, offset: .45 },
+          { transform: `translate(${x + dx}px,${y - 1}px) scale(.4)`, opacity: 0 }
+        ], { duration: 520, easing: "cubic-bezier(.2,.6,.4,1)" }).onfinish = () => d.remove();
+      }
+    };
+    const land = () => {
+      mode = "idle"; v = 0; shape.style.transform = "";
+      shape.animate([
+        { transform: "scale(1.5,.55)" }, { transform: "scale(.82,1.18)" },
+        { transform: "scale(1.08,.94)" }, { transform: "scale(1,1)" }
+      ], { duration: 560, easing: "ease-out" });
+      if (idx >= 0) splash();
+      check();
+    };
+    const step = t => {
+      const dt = Math.min((t - last) / 1000, 0.05); last = t;
+      v = Math.min(v + G * dt, VMAX); y += v * dt;
+      const k = 1 + (v / VMAX) * 0.3;
+      shape.style.transform = `scale(${1 / Math.sqrt(k)},${k})`;
+      const end = stopY();
+      if (y >= end) { y = end; place(); land(); return; }
+      place(); raf = requestAnimationFrame(step);
+    };
+    const fall = () => {
+      if (mode === "fall") return;
+      mode = "fall"; v = 0; last = performance.now();
+      raf = requestAnimationFrame(step);
+    };
+
+    // En üstte: iğnenin ucunda yeniden oluşup damlar
+    const drip = () => {
+      const my = ++token;
+      cancelAnimationFrame(raf); mode = "drip"; idx = -1;
+      drop.getAnimations().forEach(a => a.cancel());
+      const go = () => {
+        if (my !== token) return;
+        y = tipY + h; place();
+        drop.style.opacity = 1;
+        shape.style.transform = "";
+        shape.animate([{ transform: "scale(.15,.05)", transformOrigin: "50% 0" }, { transform: "scale(.7,.9)", transformOrigin: "50% 0", offset: .7 }, { transform: "scale(1,1)", transformOrigin: "50% 0" }],
+          { duration: 900, easing: "ease-in" }).onfinish = () => { if (my === token) { mode = "idle"; fall(); } };
+      };
+      if (drop.style.opacity === "1" && y !== restY) {
+        drop.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250 }).onfinish = () => { drop.style.opacity = 0; setTimeout(go, 150); };
+      } else { drop.style.opacity = 0; setTimeout(go, 400); }
+    };
+
+    const check = () => {
+      if (mode === "drip") { if (scrollY > 40) { token++; mode = "idle"; drop.style.opacity = 1; y = Math.max(y, restY); place(); } else return; }
+      if (scrollY <= 40) { if (idx >= 0) drip(); return; }
+      const i = want();
+      if (i > idx) { idx = i; fall(); }
+    };
+
+    const init = () => {
+      measure();
+      if (scrollY <= 40) drip();
+      else { idx = want(); y = stopY(); drop.style.opacity = 1; place(); }
+    };
+    addEventListener("scroll", check, { passive: true });
+    const relayout = () => { measure(); if (mode === "idle") { y = stopY(); place(); } };
+    const ro = new ResizeObserver(relayout);
+    ro.observe(document.body);
+    if (document.fonts) document.fonts.ready.then(relayout);
+    init();
+  }
 
   $("f").addEventListener("submit", e => {
     e.preventDefault();
