@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dermark · Tattoo Marketing Agency</title>
-<meta name="claude:search" content="Dermark tattoo marketing agency website: a black and white one-page site for an agency that grows tattoo artists and studios. Sections cover the logo story, services such as Instagram management, content production and ads, the working process and a contact form. Minimal ink-on-paper look with a needle, skin layers and ink drop mark; the ink drop falls as the visitor scrolls and rests on lines in each section.">
+<meta name="claude:search" content="Dermark tattoo marketing agency website: a black and white one-page site for an agency that grows tattoo artists and studios. Sections cover the logo story, services such as Instagram management, content production and ads, the working process and a contact form. Minimal ink-on-paper look with a needle, skin layers and ink drop mark; the ink drop falls softly as the visitor scrolls, splashes, spreads and runs along lines in each section like real liquid.">
 <meta name="description" content="Dermark, dövme sanatçıları ve stüdyoları için marka, içerik ve reklam yöneten dövme pazarlama ajansı.">
 <meta property="og:title" content="Dermark · Tattoo Marketing Agency">
 <meta property="og:description" content="Deriye iz bırakan sanatçıları büyütüyoruz.">
@@ -57,11 +57,8 @@ header .btn{min-height:40px;padding:0 18px;font-size:14px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* scroll drop */
-body{position:relative}
 .live .hero .art .drop{visibility:hidden}
-#drop{position:absolute;left:0;top:0;z-index:5;pointer-events:none;mix-blend-mode:difference;will-change:transform}
-#drop svg{display:block;width:100%;height:100%;transform-origin:50% 100%;fill:#F5F5F2}
-.spl{position:absolute;left:0;top:0;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#F5F5F2;mix-blend-mode:difference;pointer-events:none;z-index:5}
+#ink{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5;mix-blend-mode:difference}
 @media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.hero .art{order:-1}.hero .art svg{width:min(60%,240px)}}
 
 /* meaning */
@@ -313,122 +310,209 @@ footer .logo{color:var(--paper);font-size:16px}
   $("y").textContent = new Date().getFullYear();
 
 
-  // ---- Kaydırınca düşen mürekkep damlası ----
+  // ---- Kaydırınca düşen mürekkep damlası (sıvı gibi) ----
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     document.documentElement.classList.add("live");
     const art = document.querySelector(".hero .art svg");
-    const drop = document.createElement("div");
-    drop.id = "drop";
-    drop.innerHTML = '<svg viewBox="266 546 42 67" aria-hidden="true"><path d="M287 546c9 20 21 32 21 46a21 21 0 0 1-42 0c0-14 12-26 21-46z"/></svg>';
-    document.body.append(drop);
-    const shape = drop.firstChild;
+    const cv = document.createElement("canvas");
+    cv.id = "ink";
+    document.body.append(cv);
+    const ctx = cv.getContext("2d");
 
-    // Damlanın duracağı çizgiler: [seçici, üst/alt kenar]
+    // Damlanın konacağı çizgiler: [seçici, üst/alt kenar]
     const PERCH = [[".meaning .top","bottom"],["#svc","top"],[".steps li","top"],[".who li:last-child","bottom"],["#msg","bottom"],["footer","top"]];
-    const G = 2600, VMAX = 2400;
-    let x = 0, w = 30, h = 48, tipY = 0, restY = 0, perches = [];
-    let y = 0, v = 0, idx = -1, mode = "idle", raf = 0, last = 0, token = 0;
+    const G = 1400, VMAX = 950;
+    const PI = Math.PI;
+    let X = 0, r = 12, tipY = 0, restY = 0, perches = [];
+    let ph = "none", t0 = 0, y = 0, v = 0, alpha = 1;
+    let idx = -1, at = -1, flow = [0, 0], stains = [], parts = [], looping = false, wob = 0;
+
+    const clamp = (a, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, a));
+    const eo = p => 1 - (1 - p) ** 3;
+    const eio = p => p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
+    const back = p => 1 + 2.2 * (p - 1) ** 3 + 1.2 * (p - 1) ** 2;
+    const now = () => performance.now();
 
     const measure = () => {
-      const r = art.getBoundingClientRect(), s = r.width / 500;
-      const ox = r.left + scrollX, oy = r.top + scrollY;
-      w = Math.min(42 * s, 32); h = w * 67 / 42;
-      x = ox + (287 - 40) * s;
-      tipY = oy + (522 - 40) * s;
-      restY = oy + (613 - 40) * s;
-      drop.style.width = w + "px"; drop.style.height = h + "px";
+      const b = art.getBoundingClientRect(), s = b.width / 500;
+      r = Math.min(21 * s, 14);
+      X = b.left + scrollX + 247 * s;
+      tipY = b.top + scrollY + 482 * s;
+      restY = b.top + scrollY + 573 * s;
       perches = [];
       for (const [sel, edge] of PERCH) {
         for (const el of document.querySelectorAll(sel)) {
-          const b = el.getBoundingClientRect();
-          if (b.width && x - scrollX > b.left + w && x - scrollX < b.right - w) { perches.push((edge === "top" ? b.top : b.bottom) + scrollY); break; }
+          const e = el.getBoundingClientRect();
+          if (e.width && X - scrollX > e.left + 8 * r && X - scrollX < e.right - 8 * r) { perches.push((edge === "top" ? e.top : e.bottom) + scrollY); break; }
         }
       }
       perches.sort((a, b) => a - b);
+      const d = devicePixelRatio || 1;
+      cv.width = innerWidth * d; cv.height = innerHeight * d;
+      ctx.setTransform(d, 0, 0, d, 0, 0);
     };
-    const place = () => { drop.style.transform = `translate(${x - w / 2}px,${y - h}px)`; };
-    const stopY = () => idx < 0 ? restY : perches[idx];
-
     const want = () => {
-      const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
       let i = -1;
-      perches.forEach((p, k) => { if (p < scrollY + innerHeight * 0.7 || atEnd) i = k; });
+      perches.forEach((p, k) => { if (p < scrollY + innerHeight * 0.92 || end) i = k; });
       return i;
     };
+    const target = () => idx < 0 ? restY : perches[idx];
 
-    const splash = () => {
-      for (const dir of [-1, 1, -0.5, 0.6]) {
-        const d = document.createElement("div");
-        d.className = "spl";
-        document.body.append(d);
-        const dx = dir * (w * 0.9 + Math.random() * w * 0.6), up = h * (0.35 + Math.random() * 0.3);
-        d.animate([
-          { transform: `translate(${x}px,${y - 2}px) scale(1)`, opacity: 1 },
-          { transform: `translate(${x + dx * 0.6}px,${y - up}px) scale(.9)`, opacity: 1, offset: .45 },
-          { transform: `translate(${x + dx}px,${y - 1}px) scale(.4)`, opacity: 0 }
-        ], { duration: 520, easing: "cubic-bezier(.2,.6,.4,1)" }).onfinish = () => d.remove();
+    // ---- şekiller ----
+    const tear = (cx, bot, sx, sy, k) => {
+      const rx = r * sx, ry = r * sy, cy = bot - ry, tl = 2.19 * r * k * sy;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - tl);
+      ctx.bezierCurveTo(cx + rx * .43, cy - tl * .565, cx + rx, cy - tl * .3, cx + rx, cy);
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, PI);
+      ctx.bezierCurveTo(cx - rx, cy - tl * .3, cx - rx * .43, cy - tl * .565, cx, cy - tl);
+      ctx.fill();
+    };
+    const dome = (cx, y0, w, h) => {
+      if (w <= 0 || h <= 0) return;
+      ctx.beginPath();
+      ctx.moveTo(cx - w, y0);
+      ctx.bezierCurveTo(cx - w * .7, y0 - h * .15, cx - w * .55, y0 - h, cx, y0 - h);
+      ctx.bezierCurveTo(cx + w * .55, y0 - h, cx + w * .7, y0 - h * .15, cx + w, y0);
+      ctx.closePath(); ctx.fill();
+    };
+    const film = (cx, y0, dir, L, th, tb) => {
+      if (L <= 1) return;
+      const fx = cx + dir * L;
+      ctx.beginPath();
+      ctx.moveTo(cx, y0);
+      ctx.lineTo(cx, y0 - th);
+      ctx.quadraticCurveTo(cx + dir * L * .5, y0 - th * .6, fx, y0 - th * .7);
+      ctx.lineTo(fx, y0);
+      ctx.closePath(); ctx.fill();
+      dome(fx, y0, tb * 1.4, tb);
+    };
+    const hang = (cx, y0, a, neck, n, rb) => {
+      const by = y0 + neck + rb * .85;
+      ctx.beginPath();
+      ctx.moveTo(cx + a, y0);
+      ctx.bezierCurveTo(cx + a * .4, y0, cx + n, y0 + neck * .45, cx + n, y0 + neck);
+      ctx.bezierCurveTo(cx + n, y0 + neck + rb * .25, cx + rb, by - rb * .7, cx + rb, by);
+      ctx.ellipse(cx, by, rb, rb * 1.04, 0, 0, PI);
+      ctx.bezierCurveTo(cx - rb, by - rb * .7, cx - n, y0 + neck + rb * .25, cx - n, y0 + neck);
+      ctx.bezierCurveTo(cx - n, y0 + neck * .45, cx - a * .4, y0, cx - a, y0);
+      ctx.closePath(); ctx.fill();
+      return by + rb * 1.04;
+    };
+    const puddle = (y0, w, h, th, tb, k) => {
+      film(X, y0, -1, flow[0] * k, th, tb);
+      film(X, y0, 1, flow[1] * k, th, tb);
+      dome(X, y0, w, h);
+    };
+
+    // ---- durumlar ----
+    const go = p => { ph = p; t0 = now(); kick(); };
+    const startFall = (bot, v0) => { draw.last = undefined; y = bot; v = v0; wob = now(); go("fall"); };
+    const splash = y0 => {
+      for (let i = 0; i < 5; i++) {
+        const d = i % 2 ? 1 : -1;
+        parts.push({ x: X + d * r * .6, y: y0 - r * .3, vx: d * (70 + Math.random() * 150), vy: -(140 + Math.random() * 220), s: r * (.1 + Math.random() * .12), up: true, y0 });
       }
     };
-    const land = () => {
-      mode = "idle"; v = 0; shape.style.transform = "";
-      shape.animate([
-        { transform: "scale(1.5,.55)" }, { transform: "scale(.82,1.18)" },
-        { transform: "scale(1.08,.94)" }, { transform: "scale(1,1)" }
-      ], { duration: 560, easing: "ease-out" });
-      if (idx >= 0) splash();
-      check();
-    };
-    const step = t => {
-      const dt = Math.min((t - last) / 1000, 0.05); last = t;
-      v = Math.min(v + G * dt, VMAX); y += v * dt;
-      const k = 1 + (v / VMAX) * 0.3;
-      shape.style.transform = `scale(${1 / Math.sqrt(k)},${k})`;
-      const end = stopY();
-      if (y >= end) { y = end; place(); land(); return; }
-      place(); raf = requestAnimationFrame(step);
-    };
-    const fall = () => {
-      if (mode === "fall") return;
-      mode = "fall"; v = 0; last = performance.now();
-      raf = requestAnimationFrame(step);
+    const drip = () => { stains = []; parts = []; at = -1; alpha = 1; go("form"); };
+    const leave = () => {
+      if (at >= 0) go("gather");
+      else startFall(y, 0);
     };
 
-    // En üstte: iğnenin ucunda yeniden oluşup damlar
-    const drip = () => {
-      const my = ++token;
-      cancelAnimationFrame(raf); mode = "drip"; idx = -1;
-      drop.getAnimations().forEach(a => a.cancel());
-      const go = () => {
-        if (my !== token) return;
-        y = tipY + h; place();
-        drop.style.opacity = 1;
-        shape.style.transform = "";
-        shape.animate([{ transform: "scale(.15,.05)", transformOrigin: "50% 0" }, { transform: "scale(.7,.9)", transformOrigin: "50% 0", offset: .7 }, { transform: "scale(1,1)", transformOrigin: "50% 0" }],
-          { duration: 900, easing: "ease-in" }).onfinish = () => { if (my === token) { mode = "idle"; fall(); } };
-      };
-      if (drop.style.opacity === "1" && y !== restY) {
-        drop.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250 }).onfinish = () => { drop.style.opacity = 0; setTimeout(go, 150); };
-      } else { drop.style.opacity = 0; setTimeout(go, 400); }
-    };
+    const draw = () => {
+      const t = now() - t0, oy = scrollY;
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      ctx.save();
+      ctx.translate(0, -oy);
+      ctx.fillStyle = "#F5F5F2";
+      ctx.globalAlpha = alpha;
+      for (const s of stains) { const y0 = perches[s.i]; if (y0 != null) { film(X, y0, -1, s.l, r * .09, r * .16); film(X, y0, 1, s.r, r * .09, r * .16); dome(X, y0, r * .9, r * .2); } }
+      let more = parts.length > 0;
+      const dt = 1 / 60;
+      parts = parts.filter(q => {
+        q.vy += G * dt; q.x += q.vx * dt; q.y += q.vy * dt;
+        if (q.vy > 0 && q.y >= q.y0) return false;
+        ctx.beginPath(); ctx.arc(q.x, q.y, q.s, 0, 2 * PI); ctx.fill();
+        return true;
+      });
 
-    const check = () => {
-      if (mode === "drip") { if (scrollY > 40) { token++; mode = "idle"; drop.style.opacity = 1; y = Math.max(y, restY); place(); } else return; }
-      if (scrollY <= 40) { if (idx >= 0) drip(); return; }
+      if (ph === "form") {
+        const p = clamp(t / 1500), g = eio(clamp(p / .75)), pin = clamp((p - .75) / .25);
+        const rb = r * (.2 + .8 * g);
+        const bot = hang(X, tipY, r * .18, r * (.1 + .45 * g + .6 * pin), r * .32 * (1 - pin) + .3, rb);
+        more = true;
+        if (p >= 1) startFall(bot, 30);
+      } else if (ph === "fall") {
+        const dt2 = clamp((t - (draw.last ?? t)) / 1000, 0, .05); draw.last = t;
+        v = Math.min(v + G * dt2, VMAX); y += v * dt2;
+        const tg = target();
+        const k = 1 + .22 * v / VMAX, w = .05 * Math.sin((now() - wob) / 1000 * 26) * Math.exp(-(now() - wob) / 900);
+        if (y >= tg) {
+          y = tg; draw.last = undefined;
+          if (idx < 0) go("settle");
+          else { at = idx; const L = r * (3.5 + Math.random() * 3), R = r * (3.5 + Math.random() * 3); flow = [L, R]; splash(tg); go("impact"); }
+        } else tear(X, y, (1 + w) / Math.sqrt(k), k * (1 - w), .9);
+        more = true;
+      } else if (ph === "settle" || ph === "hero") {
+        const w = ph === "settle" ? .1 * Math.sin(t / 1000 * 22) * Math.exp(-t / 260) : 0;
+        tear(X, restY, 1 + w, 1 - w, 1);
+        if (ph === "settle") { more = true; if (t > 1200) { ph = "hero"; check(); } }
+      } else if (ph === "impact") {
+        const y0 = perches[at], q = clamp(t / 150);
+        if (q < 1) tear(X, y0, 1 + .7 * q, 1 - .6 * q, 1 - .8 * q);
+        if (t > 90) {
+          const pp = clamp((t - 90) / 650), sp = eo(clamp((t - 140) / 1600));
+          puddle(y0, r * (1.3 + .9 * back(pp)), r * (.8 - .3 * eo(pp)), r * .18, r * (.3 - .08 * sp), sp);
+        }
+        more = true;
+        if (t > 1800) { ph = "rest"; check(); }
+      } else if (ph === "rest") {
+        puddle(perches[at], r * 2.2, r * .5, r * .18, r * .22, 1);
+      } else if (ph === "gather") {
+        const y0 = perches[at], p = clamp(t / 1300), g = eio(clamp(p / .72)), pin = clamp((p - .72) / .28);
+        puddle(y0, r * (2.2 - 1.3 * g), r * (.5 - .3 * g), r * (.18 - .09 * g), r * (.22 - .06 * g), 1);
+        const bot = hang(X, y0, r * (1.1 - .5 * g), r * (.05 + .55 * g + .7 * pin), r * (.55 - .15 * g) * (1 - pin) + .3, r * (.25 + .75 * g));
+        more = true;
+        if (p >= 1) { stains.push({ i: at, l: flow[0], r: flow[1] }); at = -1; startFall(bot, 50); }
+      } else if (ph === "fade") {
+        alpha = 1 - clamp(t / 350);
+        if (alpha <= 0) drip();
+        more = true;
+        ctx.restore();
+        ctx.save(); ctx.translate(0, -oy); ctx.fillStyle = "#F5F5F2"; ctx.globalAlpha = alpha;
+        for (const s of stains) { const y0 = perches[s.i]; if (y0 != null) { film(X, y0, -1, s.l, r * .09, r * .16); film(X, y0, 1, s.r, r * .09, r * .16); dome(X, y0, r * .9, r * .2); } }
+        if (at >= 0) puddle(perches[at], r * 2.2, r * .5, r * .18, r * .22, 1);
+        else tear(X, y, 1, 1, .9);
+      }
+      ctx.restore();
+      return more;
+    };
+    const loop = () => { if (draw()) requestAnimationFrame(loop); else looping = false; };
+    function kick() { if (!looping) { looping = true; requestAnimationFrame(loop); } }
+
+    function check() {
+      if (scrollY <= 40) {
+        if ((idx >= 0 || at >= 0 || stains.length) && ph !== "fade" && ph !== "form") { idx = -1; go("fade"); }
+        return;
+      }
       const i = want();
-      if (i > idx) { idx = i; fall(); }
-    };
+      if (i > idx) {
+        idx = i;
+        if (ph === "rest" || ph === "hero") leave();
+      }
+    }
 
-    const init = () => {
-      measure();
-      if (scrollY <= 40) drip();
-      else { idx = want(); y = stopY(); drop.style.opacity = 1; place(); }
-    };
-    addEventListener("scroll", check, { passive: true });
-    const relayout = () => { measure(); if (mode === "idle") { y = stopY(); place(); } };
+    addEventListener("scroll", () => { check(); kick(); }, { passive: true });
+    const relayout = () => { measure(); kick(); };
     const ro = new ResizeObserver(relayout);
     ro.observe(document.body);
+    addEventListener("resize", relayout);
     if (document.fonts) document.fonts.ready.then(relayout);
-    init();
+    measure();
+    if (scrollY <= 40) drip();
+    else { idx = want(); if (idx >= 0) { at = idx; flow = [r * 4, r * 5]; ph = "rest"; } else { ph = "hero"; y = restY; } kick(); }
   }
 
   $("f").addEventListener("submit", e => {
