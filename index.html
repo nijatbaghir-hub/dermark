@@ -105,6 +105,20 @@ body{position:relative}
 @media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:48px}}
 @media(max-width:520px){.steps{grid-template-columns:1fr}}
 
+/* reviews */
+.rev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin:0;padding:0;list-style:none}
+.rev figure{margin:0;display:flex;flex-direction:column}
+.rev .ph{aspect-ratio:1/1;background:var(--line);border-radius:4px;overflow:hidden;position:relative;display:grid;place-items:center;margin-bottom:24px}
+.rev .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
+.rev .ph svg{width:28%;height:auto;opacity:.25;color:#121212}
+.rev blockquote{margin:0 0 20px;font-size:18px;line-height:1.5;position:relative;padding-top:28px}
+.rev blockquote::before{content:"\201C";position:absolute;top:-6px;left:-2px;font:600 56px/1 "Space Grotesk",sans-serif}
+.rev figcaption{margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+.rev figcaption b{display:block;font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:17px}
+.rev figcaption span{font-size:14px;color:#6B6B6B}
+@media(max-width:900px){.rev{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.rev{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:clamp(16px,4vw,40px);gap:16px;margin-inline:calc(-1*clamp(16px,4vw,40px));padding-inline:clamp(16px,4vw,40px);scrollbar-width:none}.rev::-webkit-scrollbar{display:none}.rev li{flex:0 0 84%;scroll-snap-align:start}.rev figure{height:100%}}
+
 /* who */
 .who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:start}
 .who ul{margin:0;padding:0;list-style:none}
@@ -161,6 +175,7 @@ footer .logo{color:var(--paper);font-size:16px}
       <a href="#about">About</a>
       <a href="#services">Services</a>
       <a href="#process">Process</a>
+      <a href="#reviews">Reviews</a>
       <a href="#contact">Contact</a>
     </nav>
     <a class="btn fill" href="#contact">Book a call</a>
@@ -246,6 +261,16 @@ footer .logo{color:var(--paper);font-size:16px}
         <p class="muted" style="margin-top:20px;max-width:30em">General agencies market tattoos like any other product. We know it's the style, the portfolio and the artist's identity that bring clients in.</p>
       </div>
       <ul id="who"></ul>
+    </div>
+  </section>
+
+  <section id="reviews" style="border-top:1px solid var(--line)">
+    <div class="wrap">
+      <div class="head">
+        <div><div class="label">Reviews</div><h2>In their own words</h2></div>
+        <p class="muted">Studio owners and tattoo artists we work with, on what changed for them.</p>
+      </div>
+      <ul class="rev" id="rev"></ul>
     </div>
   </section>
 
@@ -460,6 +485,20 @@ footer .logo{color:var(--paper);font-size:16px}
   }
 
 
+  // ---- Reviews: replace the placeholders with real photos (photo: "img/name.jpg") and words ----
+  const REVIEWS = [
+    { photo: "", name: "Name Surname", role: "Studio owner · City", quote: "A short review from the studio owner goes here. Two or three sentences about what changed after working with Dermark." },
+    { photo: "", name: "Name Surname", role: "Tattoo artist · City", quote: "A short review from the tattoo artist goes here. Two or three sentences about bookings, messages or ads." },
+    { photo: "", name: "Name Surname", role: "Studio owner · City", quote: "A short review from the studio owner goes here. Two or three sentences about the results they see." },
+  ];
+  {
+    const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    $("rev").innerHTML = REVIEWS.map(r => `<li><figure>
+      <div class="ph">${r.photo ? `<img src="${esc(r.photo)}" alt="${esc(r.name)}" loading="lazy">` : '<svg aria-hidden="true"><use href="#m"/></svg>'}</div>
+      <blockquote>${esc(r.quote)}</blockquote>
+      <figcaption><b>${esc(r.name)}</b><span>${esc(r.role)}</span></figcaption>
+    </figure></li>`).join("");
+  }
   // ---- Count-up figures: 1, 2, 3 ... up to the real number ----
   {
     const cnts = [...document.querySelectorAll(".cnt")];
