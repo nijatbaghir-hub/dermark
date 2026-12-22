@@ -66,10 +66,8 @@ body{position:relative}
 
 /* meaning */
 .meaning .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:end;padding-bottom:48px;border-bottom:1.5px solid var(--ink)}
-.meaning .top{align-items:start}
-.meaning .top>div:first-child{position:sticky;top:104px}
-.meaning h2{font-size:clamp(36px,5vw,60px)}
-.meaning .hook{font-size:clamp(19px,2vw,24px);line-height:1.45;margin-top:28px;max-width:22em}
+.meaning .top{grid-template-columns:1fr;gap:32px;align-items:start}
+.meaning h2{font-size:clamp(36px,5vw,60px);max-width:14em}
 .story p{font-size:17px;line-height:1.7;color:#333;max-width:36em}
 .story p+p{margin-top:20px}
 .story strong{color:var(--ink);font-weight:600}
@@ -79,7 +77,6 @@ body{position:relative}
 .trio .big{display:block;font-size:clamp(28px,3.2vw,40px);margin-bottom:12px}
 .motto{margin-top:clamp(56px,8vw,96px);padding-top:40px;border-top:1.5px solid var(--ink);text-align:center}
 .motto .m{font:600 clamp(32px,5.6vw,72px)/1.05 "Space Grotesk",sans-serif;letter-spacing:-.02em;margin-top:16px}
-@media(max-width:820px){.meaning .top>div:first-child{position:static}}
 @media(max-width:820px){.meaning .top{grid-template-columns:1fr}.trio{grid-template-columns:1fr}.trio div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
 
 /* services */
@@ -195,9 +192,9 @@ footer .logo{color:var(--paper);font-size:16px}
         <div>
           <div class="label">Hakkımızda</div>
           <h2>Stüdyoyu biz de açtık. Kirayı biz de ödedik.</h2>
-          <p class="hook">Ayın sonunu bilir misiniz? Makineler hazır, ışık kurulu, sanatçı masasında... ama randevu defteri boş.</p>
         </div>
         <div class="story">
+          <p>Ayın sonunu bilir misiniz? Makineler hazır, ışık kurulu, sanatçı masasında... ama randevu defteri boş.</p>
           <p>Biz o günleri çok iyi biliyoruz. On yılı aşkın süre boyunca farklı ülkelerde dövme stüdyoları işlettik. Çok iyi sanatçılarla çalıştık, çok güzel stüdyolar açtık. Kaliteli dövme için ne gerekiyorsa yaptık.</p>
           <p>Sonra bir gün acı bir gerçekle yüzleştik: <strong>Dünyanın en iyi işini de yapsanız, kimse görmüyorsa koltuk boş kalır.</strong> Pazarlama iyi yapılmadıkça ne sanatçılarımızı ne de ekibimizi mutlu edebiliyorduk. Meğer yıllardır iki iş yapıyormuşuz: dövme ve onun pazarlaması. Ve ikincisi en az birincisi kadar önemliymiş.</p>
           <p>Kendi stüdyolarımızı bir laboratuvara çevirdik. Yıllarca denedik, yanıldık, ölçtük, düzelttik. Sonunda istediğimiz sonuçları veren yöntemleri bulduk: dolu takvimler, doğru müşteriler, işinin değerini bilen insanlar.</p>
