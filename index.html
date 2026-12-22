@@ -78,12 +78,7 @@ body{position:relative}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
 .trio div{padding:32px 32px 0 0}
 .trio div+div{padding-left:32px;border-left:1px solid var(--line)}
-.flip{display:inline-flex;gap:4px;margin-right:6px;vertical-align:baseline}
-.flip .d{position:relative;display:inline-block;min-width:.78em;padding:.06em .1em;text-align:center;background:var(--ink);color:var(--paper);border-radius:6px;font-variant-numeric:tabular-nums;line-height:1.1;transform-origin:50% 50%;perspective:300px}
-.flip .d::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(245,245,242,.18)}
-.flip .d::before{content:"";position:absolute;left:0;right:0;top:0;height:50%;border-radius:6px 6px 0 0;background:rgba(255,255,255,.05)}
-.flip .d.go{animation:flp .1s ease-in-out}
-@keyframes flp{0%{transform:rotateX(0)}50%{transform:rotateX(-90deg)}100%{transform:rotateX(0)}}
+.cnt{font-variant-numeric:tabular-nums}
 .trio .big{display:block;font-size:clamp(28px,3.2vw,40px);margin-bottom:12px}
 .motto{margin-top:clamp(56px,8vw,96px);padding-top:40px;border-top:1.5px solid var(--ink);text-align:center}
 .motto .m{font:600 clamp(32px,5.6vw,72px)/1.05 "Space Grotesk",sans-serif;letter-spacing:-.02em;margin-top:16px}
@@ -212,9 +207,9 @@ footer .logo{color:var(--paper);font-size:16px}
         </div>
       </div>
       <div class="trio">
-        <div><span class="big"><span class="flip" data-n="10" aria-label="10">10</span>+ years</span><p class="muted">Running tattoo studios in several countries. We know this business from your side of the counter.</p></div>
-        <div><span class="big"><span class="flip" data-n="30" aria-label="30">30</span>+ studios</span><p class="muted">Tattoo studios that trust us with their marketing.</p></div>
-        <div><span class="big"><span class="flip" data-n="80" aria-label="80">80</span>+ artists</span><p class="muted">Tattoo artists who trust us with their marketing.</p></div>
+        <div><span class="big"><span class="cnt" data-n="10">10</span>+ years</span><p class="muted">Running tattoo studios in several countries. We know this business from your side of the counter.</p></div>
+        <div><span class="big"><span class="cnt" data-n="30">30</span>+ studios</span><p class="muted">Tattoo studios that trust us with their marketing.</p></div>
+        <div><span class="big"><span class="cnt" data-n="80">80</span>+ artists</span><p class="muted">Tattoo artists who trust us with their marketing.</p></div>
       </div>
       <div class="motto">
         <p class="muted">We believe your art should raise your quality of life too. And our rule is simple:</p>
@@ -465,34 +460,22 @@ footer .logo{color:var(--paper);font-size:16px}
   }
 
 
-  // ---- Retro flip-clock counters ----
+  // ---- Count-up figures: 1, 2, 3 ... up to the real number ----
   {
-    const flips = [...document.querySelectorAll(".flip")];
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    flips.forEach(el => {
-      const digits = el.dataset.n.split("");
-      el.innerHTML = digits.map(() => '<span class="d" aria-hidden="true">0</span>').join("");
-      if (still) el.querySelectorAll(".d").forEach((d, i) => d.textContent = digits[i]);
-    });
-    const run = el => {
-      const target = el.dataset.n.split("").map(Number);
-      [...el.querySelectorAll(".d")].forEach((d, i) => {
-        // each tile flips through digits; later tiles spin one extra round, like a departure board
-        const steps = target[i] + (i === target.length - 1 ? 10 : 0) + (target[i] === 0 && i < target.length - 1 ? 10 : 0);
-        let k = 0;
-        const tick = () => {
-          if (k >= steps) return;
-          k++;
-          d.classList.remove("go"); void d.offsetWidth; d.classList.add("go");
-          setTimeout(() => { d.textContent = String(k % 10); }, 50);
-          setTimeout(tick, 110 + (k > steps - 3 ? 70 : 0));
+    const cnts = [...document.querySelectorAll(".cnt")];
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      cnts.forEach(el => el.textContent = "1");
+      const run = el => {
+        const n = +el.dataset.n, dur = 900 + n * 6, t0 = performance.now();
+        const step = t => {
+          const k = Math.min(1, (t - t0) / dur);
+          el.textContent = Math.max(1, Math.round(1 + (n - 1) * (1 - Math.pow(1 - k, 2))));
+          if (k < 1) requestAnimationFrame(step);
         };
-        setTimeout(tick, i * 180);
-      });
-    };
-    if (!still) {
-      const fio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { run(e.target); fio.unobserve(e.target); } }), { threshold: .6 });
-      flips.forEach(el => fio.observe(el));
+        requestAnimationFrame(step);
+      };
+      const cio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { run(e.target); cio.unobserve(e.target); } }), { threshold: .6 });
+      cnts.forEach(el => cio.observe(el));
     }
   }
   $("f").addEventListener("submit", e => {
