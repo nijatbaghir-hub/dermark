@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dermark · Tattoo Marketing Agency</title>
-<meta name="claude:search" content="Dermark tattoo marketing agency website: a black and white one-page site for an agency that grows tattoo artists and studios. Sections cover the logo story, services such as Instagram management, content production and ads, the working process and a contact form. Minimal ink-on-paper look with a needle, skin layers and ink drop mark; the ink drop forms at the needle tip in the hero.">
-<meta name="description" content="Dermark, dövme sanatçıları ve stüdyoları için marka, içerik ve reklam yöneten dövme pazarlama ajansı.">
+<meta name="claude:search" content="Dermark tattoo marketing agency website: a black and white one-page site for an agency that grows tattoo artists and studios. Sections cover the founders story, services such as Meta, TikTok and Google ads, AI search visibility, message answering, booking and CRM systems, the working process and a contact form. Minimal ink-on-paper look with a needle, skin layers and ink drop mark; the ink drop forms at the needle tip in the hero.">
+<meta name="description" content="Dermark, dövme sanatçıları ve stüdyoları için reklam, mesaj yanıtlama ve randevu sistemlerini yöneten dövme pazarlama ajansı.">
 <meta property="og:title" content="Dermark · Tattoo Marketing Agency">
 <meta property="og:description" content="Deriye iz bırakan sanatçıları büyütüyoruz.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23121212'/%3E%3Cg stroke='%23F5F5F2' stroke-linecap='round' stroke-width='5' fill='none'%3E%3Cpath d='M26 42c13-5 19-3 24 0s13 5 24 0M26 52c13-5 19-3 24 0s13 5 24 0M26 62c13-5 19-3 24 0s13 5 24 0'/%3E%3C/g%3E%3Ccircle cx='50' cy='22' r='4' stroke='%23F5F5F2' stroke-width='3' fill='none'/%3E%3Cpath d='M49 26h2v46l-1 6-1-6z' fill='%23F5F5F2'/%3E%3C/svg%3E">
@@ -86,12 +86,12 @@ body{position:relative}
 /* services */
 .head{display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap;margin-bottom:56px}
 .head p{max-width:30em}
-.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #333}
-.svc article{padding:36px 32px 40px 0;border-bottom:1px solid #333}
-.svc article:not(:nth-child(3n+1)){padding-left:32px;border-left:1px solid #333}
+.svc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #333}
+.svc article{padding:36px 28px 40px 0;border-bottom:1px solid #333}
+.svc article:not(:nth-child(4n+1)){padding-left:28px;border-left:1px solid #333}
 .svc svg{width:36px;height:36px;margin-bottom:24px}
 .svc h3{margin-bottom:12px}
-@media(max-width:980px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}.svc article:not(:nth-child(3n+1)){padding-left:0;border-left:0}.svc article:nth-child(even){padding-left:28px;border-left:1px solid #333}}
+@media(max-width:980px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}.svc article:not(:nth-child(4n+1)){padding-left:0;border-left:0}.svc article:nth-child(even){padding-left:28px;border-left:1px solid #333}}
 @media(max-width:600px){.svc{grid-template-columns:1fr}.svc article:nth-child(even){padding-left:0;border-left:0}}
 
 /* process */
@@ -169,7 +169,7 @@ footer .logo{color:var(--paper);font-size:16px}
     <div class="wrap">
       <div>
         <h1>Deriye iz bırakan sanatçıları büyütüyoruz.</h1>
-        <p>Dermark, dövme sanatçıları ve stüdyoları için çalışan bir pazarlama ajansıdır. Siz iğneye odaklanın; Instagram, içerik, reklam ve randevu akışını biz yönetelim.</p>
+        <p>Dermark, dövme sanatçıları ve stüdyoları için çalışan bir pazarlama ajansıdır. Siz iğneye odaklanın; reklamları, mesajları ve randevu akışını biz yönetelim.</p>
         <div class="cta">
           <a class="btn fill" href="#iletisim">Ücretsiz ön görüşme</a>
           <a class="btn" href="#hizmetler">Hizmetleri gör</a>
@@ -265,7 +265,7 @@ footer .logo{color:var(--paper);font-size:16px}
         </div>
         <label>İlgilendiğiniz hizmet
           <select id="service" name="service">
-            <option>Tam paket</option><option>Instagram yönetimi</option><option>Foto ve video çekimi</option><option>Reklam yönetimi</option><option>Marka kimliği</option><option>Web sitesi</option>
+            <option>Tam paket</option><option>Meta reklamları</option><option>TikTok reklamları</option><option>Google reklamları</option><option>Yapay zekâda öne çıkma (GEO)</option><option>Mesaj yanıtlama (yapay zekâ / canlı operatör)</option><option>Randevu takip ve CRM</option>
           </select>
         </label>
         <label>Mesajınız<textarea id="msg" name="msg" rows="4"></textarea></label>
@@ -293,25 +293,29 @@ footer .logo{color:var(--paper);font-size:16px}
   };
 
   const icons = {
-    ig: '<rect x="4" y="4" width="28" height="28" rx="8"/><circle cx="18" cy="18" r="6.5"/><circle cx="26" cy="10" r="1.2" fill="currentColor"/>',
-    cam: '<rect x="3" y="10" width="30" height="20" rx="3"/><circle cx="18" cy="20" r="6"/><path d="M12 10l2-4h8l2 4"/>',
-    ad: '<path d="M5 22V14l20-8v24L5 22z"/><path d="M10 22l2 8h5l-2-7"/>',
-    mark: '<path d="M6 14c5-2 8-1 12 0s7 2 12 0M6 22c5-2 8-1 12 0s7 2 12 0"/><path d="M18 4v26"/>',
-    web: '<rect x="3" y="6" width="30" height="24" rx="3"/><path d="M3 13h30"/><circle cx="8" cy="9.5" r=".8" fill="currentColor"/>',
-    cal: '<rect x="4" y="7" width="28" height="25" rx="3"/><path d="M4 14h28M11 3v7M25 3v7M11 21h4M21 21h4M11 26h4"/>'
+    meta: '<path d="M4 23c0-6 3-12 6.5-12 5 0 9 13 14 13 3 0 4.5-2.5 4.5-6 0-4.5-2-7-4.5-7-5 0-9 13-14 13C7 24 4 25 4 23z"/>',
+    tt: '<path d="M20 4v18a5.5 5.5 0 1 1-5.5-5.5"/><path d="M20 4c.5 4 3.5 7 8 7.5"/>',
+    g: '<path d="M30 18.5H18M30 18.5A12 12 0 1 1 26.5 9.5"/>',
+    geo: '<circle cx="15" cy="15" r="9"/><path d="M22 22l9 9"/><path d="M15 10v10M10 15h10" stroke-width="1.4"/>',
+    ai: '<path d="M5 8a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H14l-7 6v-6H8a3 3 0 0 1-3-3z"/><path d="M18 9.5l1.4 3.1 3.1 1.4-3.1 1.4-1.4 3.1-1.4-3.1-3.1-1.4 3.1-1.4z"/>',
+    op: '<path d="M6 20v-3a12 12 0 0 1 24 0v3"/><rect x="4" y="19" width="6" height="9" rx="2"/><rect x="26" y="19" width="6" height="9" rx="2"/><path d="M29 28c0 3-3 4-8 4"/>',
+    cal: '<rect x="4" y="7" width="28" height="25" rx="3"/><path d="M4 14h28M11 3v7M25 3v7M11 21h4M21 21h4M11 26h4"/>',
+    crm: '<circle cx="13" cy="12" r="5"/><path d="M4 30c0-5 4-9 9-9s9 4 9 9"/><circle cx="25" cy="13" r="4"/><path d="M24 21c4.5 0 8 3.5 8 8"/>'
   };
   const services = [
-    ["ig","Instagram yönetimi","Profil düzeni, paylaşım takvimi, reels, hikâyeler ve hashtag stratejisi. Portfolyonuz akışta düzenli ve güçlü görünür."],
-    ["cam","Foto ve video çekimi","Stüdyonuzda süreç, detay ve iyileşmiş dövme çekimleri. Işığı ve kadrajı dövmeye göre kuruyoruz."],
-    ["ad","Reklam yönetimi","Instagram ve Facebook reklamlarıyla şehrinizde doğru kişilere ulaşın. Bütçeyi ve sonuçları şeffaf raporlarız."],
-    ["mark","Marka kimliği","Logo, renk, yazı ve tonu belirleyip stüdyonuzu tanınır kılıyoruz. Dermark işareti de böyle doğdu."],
-    ["web","Web sitesi","Portfolyo, fiyat bilgisi ve randevu formu olan hızlı, mobil uyumlu stüdyo siteleri."],
-    ["cal","DM ve randevu akışı","Gelen mesajlara hazır yanıtlar, ön bilgi formu ve randevu takibi. Daha az kayıp müşteri, daha düzenli takvim."]
+    ["meta","Meta reklamları","Instagram ve Facebook'ta şehrinizde dövme yaptırmak isteyen doğru kişilere ulaşıyoruz. Bütçeyi ve sonuçları şeffaf raporluyoruz."],
+    ["tt","TikTok reklamları","Genç ve hızlı büyüyen kitleye kısa videolarla ulaşıyor, izlenmeyi randevuya çeviriyoruz."],
+    ["g","Google reklamları","\"Yakınımdaki dövme stüdyosu\" diye arayan kişinin karşısına ilk siz çıkıyorsunuz."],
+    ["geo","Yapay zekâda öne çıkma (GEO)","ChatGPT, Gemini gibi yapay zekâ asistanlarına dövmeci sorulduğunda önerilen isim sizin stüdyonuz olsun diye çalışıyoruz."],
+    ["ai","Yapay zekâ ile mesaj yanıtlama","Gelen SMS ve mesajlara gece gündüz saniyeler içinde yanıt verilir. Hiçbir soru cevapsız, hiçbir müşteri beklemede kalmaz."],
+    ["op","Canlı operatör desteği","Gerçek operatörlerimiz mesajları sanatçının adıyla, onun üslubuyla yanıtlar. Siz çalışırken sohbet randevuya döner."],
+    ["cal","Randevu takip sistemi","Randevular, hatırlatmalar ve kaporalar tek yerde. Unutulan ve gelmeyen randevu azalır, takvim düzenli kalır."],
+    ["crm","CRM sistemi","Her müşterinin geçmişi, dövmeleri ve iletişimi kayıt altında. Tekrar gelen müşteri ve tavsiye sayısı artar."]
   ];
   const steps = [
     ["Tanışma","Stüdyonuzu, stilinizi ve hedeflerinizi dinleriz. Mevcut hesaplarınızı inceleriz."],
     ["Strateji","Kime ulaşacağımızı, ne paylaşacağımızı ve bütçeyi içeren aylık plan hazırlarız."],
-    ["Üretim","Çekim yapar, içerikleri hazırlar, onayınızla yayına alır ve reklamları başlatırız."],
+    ["Kurulum","Reklamları başlatır, mesaj yanıtlama, randevu ve CRM sistemlerini stüdyonuza kurarız."],
     ["Büyüme","Her ay sonuçları birlikte okur, işe yarayanı büyütür, yaramayanı bırakırız."]
   ];
   const who = ["Bağımsız dövme sanatçıları","Dövme stüdyoları","Hand poke ve fine line sanatçıları","Piercing ve kalıcı makyaj stüdyoları","Yeni açılan stüdyolar"];
