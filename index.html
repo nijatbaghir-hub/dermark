@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--ink:#121212;--paper:#F5F5F2;--grey:#6B6B6B;--line:#D6D6D2;--w:1240px}
+:root{color-scheme:light;--ink:#121212;--paper:#F5F5F2;--grey:#6B6B6B;--line:#D6D6D2;--cta:#D97757;--cta-d:#C4633F;--w:1240px}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -39,8 +39,8 @@ nav{display:flex;gap:28px;font-size:15px}
 nav a{text-decoration:none;opacity:.8}
 nav a:hover{opacity:1}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;font:600 16px Inter,sans-serif;text-decoration:none;border:1.5px solid currentColor;cursor:pointer;transition:background .2s,color .2s}
-.btn.fill{background:var(--paper);color:var(--ink);border-color:var(--paper)}
-.btn.fill:hover{background:transparent;color:var(--paper)}
+.btn.fill{background:var(--cta);color:var(--ink);border-color:var(--cta)}
+.btn.fill:hover{background:var(--cta-d);border-color:var(--cta-d);color:var(--ink)}
 .btn.ink{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .btn.ink:hover{background:transparent;color:var(--ink)}
 header .btn{min-height:40px;padding:0 18px;font-size:14px}
